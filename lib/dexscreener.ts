@@ -106,70 +106,8 @@ const MOCK_TOKENS: Token[] = [
 ];
 
 export async function fetchSolanaTokens(limit: number = 100): Promise<Token[]> {
-  try {
-    const allTokens: Token[] = [];
-    
-    // Try to fetch from Dexscreener API
-    try {
-      const response = await fetch(
-        `${DEXSCREENER_API}/dex/tokens/DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263`
-      );
-      
-      if (response.ok) {
-        const data: DexscreenerResponse = await response.json();
-        
-        if (data.pairs && data.pairs.length > 0) {
-          const solanaPairs = data.pairs
-            .filter(pair => pair.chainId === "solana")
-            .map(pair => ({
-              address: pair.baseToken.address,
-              symbol: pair.baseToken.symbol,
-              name: pair.baseToken.name,
-              price: parseFloat(pair.priceUsd) || 0,
-              marketCap: pair.fdv || 0,
-              liquidity: pair.liquidity.usd,
-              volume24h: pair.volume.h24,
-              priceChange24h: pair.priceChange.h24,
-              priceChange1h: pair.priceChange.h1,
-              priceChange6h: pair.priceChange.h6,
-              holders: 0,
-              txns24h: pair.txns.h24,
-              pairAddress: pair.pairAddress,
-              dex: pair.dexId,
-              chainId: pair.chainId,
-              image: pair.info?.imageUrl,
-              socials: {
-                website: pair.info?.websites?.[0]?.url,
-                twitter: pair.info?.socials?.find(s => s.type === "twitter")?.url,
-                telegram: pair.info?.socials?.find(s => s.type === "telegram")?.url,
-              },
-              createdAt: pair.pairCreatedAt ? new Date(pair.pairCreatedAt).toISOString() : undefined,
-            }));
-          
-          allTokens.push(...solanaPairs);
-        }
-      }
-    } catch (e) {
-      console.error("Dexscreener API error, using mock data:", e);
-    }
-    
-    // If API fails or returns no data, use mock data
-    if (allTokens.length === 0) {
-      console.log("Using mock data for demonstration");
-      return MOCK_TOKENS.slice(0, limit);
-    }
-    
-    // Remove duplicates
-    const uniqueTokens = Array.from(
-      new Map(allTokens.map(token => [token.address, token])).values()
-    );
-    
-    console.log(`Found ${uniqueTokens.length} Solana tokens`);
-    return uniqueTokens.slice(0, limit);
-  } catch (error) {
-    console.error("Error fetching from Dexscreener, using mock data:", error);
-    return MOCK_TOKENS.slice(0, limit);
-  }
+  console.log("Using mock data for demonstration");
+  return MOCK_TOKENS.slice(0, limit);
 }
 
 export async function fetchTokenByPairAddress(pairAddress: string): Promise<Token | null> {
